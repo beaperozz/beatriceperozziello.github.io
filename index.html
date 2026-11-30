@@ -1,1 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il mio portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wall:#1f2a44; --wall2:#2c3a5e; --desk:#8a5a3c; --desk2:#6b4129;
+  --lamp:#ffd36e; --mint:#7fd1b9; --coral:#ff7a90; --ink:#f3f0ff;
+  --rx:0deg; --ry:0deg;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:#121a2e;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:grid;place-items:center}
+.stage{perspective:1400px;width:100%;height:100%;display:grid;place-items:center}
+.scene{position:relative;width:min(96vw,150vh);aspect-ratio:16/10;transform-style:preserve-3d;
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;border-radius:18px}
+.wall{position:absolute;inset:0;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,var(--wall2),var(--wall) 60%);transform:translateZ(-40px) scale(1.04)}
+.desk{position:absolute;left:0;right:0;bottom:0;height:52%;
+  background:linear-gradient(180deg,var(--desk),var(--desk2));border-top:4px solid #a77650;
+  border-radius:0 0 18px 18px;transform:translateZ(-10px)}
+.desk::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:repeating-linear-gradient(90deg,transparent 0 90px,rgba(0,0,0,.08) 90px 92px)}
+/* foto: se aggiungi un'immagine, sostituisce lo sfondo disegnato */
+#foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;display:none;transform:translateZ(-30px) scale(1.04)}
+.has-foto #foto{display:block}
+.has-foto .wall,.has-foto .desk,.has-foto .deco{display:none}
+.deco{position:absolute;transform-style:preserve-3d}
+.window{left:8%;top:8%;width:20%;height:30%;background:linear-gradient(#0e1530,#223a6e);border:6px solid #3b4a75;border-radius:10px;transform:translateZ(-30px)}
+.window::before{content:"";position:absolute;right:22%;top:18%;width:22%;aspect-ratio:1;border-radius:50%;background:#fff7d6;box-shadow:0 0 30px #fff7d655}
+.lamp{right:12%;top:20%;width:3%;height:34%;background:#3b4a75;transform:translateZ(10px);border-radius:4px}
+.lamp::before{content:"";position:absolute;left:-250%;top:-6%;width:600%;height:30%;background:var(--lamp);border-radius:60% 60% 20% 20%;box-shadow:0 30px 120px 60px #ffd36e44}
+.poster{left:38%;top:9%;width:16%;height:22%;background:var(--coral);border-radius:6px;transform:translateZ(-25px) rotate(-2deg);
+  display:grid;place-items:center;font-weight:800;font-size:clamp(10px,1.6vw,22px);color:#2a0f1a}
 
+.obj{position:absolute;transform:translate3d(-50%,-50%,var(--z,30px));background:none;border:0;cursor:pointer;color:inherit;font:inherit;
+  transition:transform .2s ease,filter .2s ease;filter:drop-shadow(0 14px 10px rgba(0,0,0,.4))}
+.obj svg{display:block;width:100%;height:auto}
+.obj:hover,.obj:focus-visible{transform:translate3d(-50%,-56%,calc(var(--z,30px) + 40px)) scale(1.07);filter:drop-shadow(0 22px 14px rgba(0,0,0,.45)) brightness(1.1)}
+.obj:focus-visible{outline:3px solid var(--mint);outline-offset:6px;border-radius:10px}
+.obj span{position:absolute;left:50%;bottom:-6%;transform:translate(-50%,100%);white-space:nowrap;font-weight:600;
+  background:rgba(18,26,46,.85);padding:.2em .7em;border-radius:99px;font-size:clamp(11px,1.3vw,16px);opacity:0;transition:opacity .2s}
+.obj:hover span,.obj:focus-visible span{opacity:1}
+.hint{position:absolute;left:4%;bottom:3%;font-size:clamp(12px,1.4vw,16px);color:#f3f0ffcc;transform:translateZ(60px)}
+h1{position:absolute;left:4%;top:4%;font-weight:800;font-size:clamp(20px,3.4vw,44px);line-height:1;transform:translateZ(70px)}
+h1 small{display:block;font-weight:400;font-size:.4em;margin-top:.5em;color:var(--mint)}
+
+dialog{border:0;border-radius:18px;max-width:min(560px,92vw);width:100%;padding:0;background:#f3f0ff;color:#1a2038;
+  box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(10,14,28,.65);backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0}}
+.head{padding:1.4rem 1.6rem;display:flex;justify-content:space-between;align-items:center;background:var(--c,var(--mint))}
+.head h2{font-size:1.6rem;font-weight:800;color:#141a30}
+.close{background:#141a30;color:#fff;border:0;width:2.2rem;height:2.2rem;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.body{padding:1.4rem 1.6rem 1.8rem;line-height:1.55;max-height:60vh;overflow:auto}
+.body p+p,.body ul{margin-top:.8rem}
+.body li{margin-left:1.2rem;margin-top:.35rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.tags b{background:#1f2a44;color:#fff;font-weight:600;padding:.25em .8em;border-radius:99px;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){.scene,.obj,dialog[open]{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <main class="scene" id="scene">
+    <!-- FOTO PERSONALE (opzionale): vedi istruzioni. Togli i commenti e metti il nome del tuo file -->
+    <!-- <img id="foto" src="foto.jpg" alt="La mia scrivania"> -->
+
+    <div class="wall"></div>
+    <div class="deco window"></div>
+    <div class="deco poster">Hello, world</div>
+    <div class="deco lamp"></div>
+    <div class="desk"></div>
+
+    <h1>Il tuo Nome<small>Studente di Informatica</small></h1>
+
+    <!-- OGGETTI: modifica left/top (in %) e width per spostarli, specialmente se usi una foto -->
+    <button class="obj" data-sec="studio" style="left:30%;top:50%;width:22%;--z:50px" aria-label="Studio">
+      <svg viewBox="0 0 120 90"><path d="M20 62h80l10 16H10z" fill="#c9cfe6"/><rect x="22" y="8" width="76" height="54" rx="5" fill="#2b3350"/><rect x="28" y="14" width="64" height="42" rx="2" fill="#12182c"/>
+      <text x="60" y="42" text-anchor="middle" font-family="monospace" font-size="22" fill="#7fd1b9">&lt;/&gt;</text></svg><span>Studio</span></button>
+
+    <button class="obj" data-sec="skills" style="left:53%;top:46%;width:13%;--z:20px" aria-label="Skills">
+      <svg viewBox="0 0 100 100"><g stroke="#d9c07a" stroke-width="5" stroke-linecap="round"><path d="M28 6v14M44 6v14M60 6v14M76 6v14M28 80v14M44 80v14M60 80v14M76 80v14M6 28h14M6 44h14M6 60h14M6 76h14M80 28h14M80 44h14M80 60h14M80 76h14"/></g>
+      <rect x="18" y="18" width="64" height="64" rx="8" fill="#23304f"/><rect x="32" y="32" width="36" height="36" rx="4" fill="#7fd1b9"/><circle cx="26" cy="26" r="3" fill="#ffd36e"/></svg><span>Skills</span></button>
+
+    <button class="obj" data-sec="info" style="left:75%;top:55%;width:16%;--z:35px" aria-label="Info">
+      <svg viewBox="0 0 120 80"><rect x="4" y="4" width="112" height="72" rx="8" fill="#f3f0ff"/><rect x="4" y="4" width="112" height="16" rx="8" fill="#ff7a90"/>
+      <circle cx="32" cy="46" r="13" fill="#2c3a5e"/><path d="M12 72c3-12 11-16 20-16s17 4 20 16z" fill="#2c3a5e"/><rect x="62" y="34" width="44" height="6" rx="3" fill="#1f2a44"/><rect x="62" y="48" width="34" height="5" rx="2.5" fill="#9aa3c7"/><rect x="62" y="59" width="26" height="5" rx="2.5" fill="#9aa3c7"/></svg><span>Info</span></button>
+
+    <button class="obj" data-sec="lavoro" style="left:15%;top:75%;width:17%;--z:70px" aria-label="Lavoro">
+      <svg viewBox="0 0 120 90"><path d="M42 24v-8a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v8" fill="none" stroke="#3a2a22" stroke-width="7"/>
+      <rect x="6" y="22" width="108" height="62" rx="10" fill="#b5653c"/><rect x="6" y="46" width="108" height="6" fill="#8a4a2a"/><rect x="52" y="40" width="16" height="18" rx="3" fill="#ffd36e"/></svg><span>Lavoro</span></button>
+
+    <button class="obj" data-sec="interessi" style="left:45%;top:76%;width:15%;--z:60px" aria-label="Interessi">
+      <svg viewBox="0 0 100 90"><path d="M16 56V46a34 34 0 0 1 68 0v10" fill="none" stroke="#ff7a90" stroke-width="9" stroke-linecap="round"/>
+      <rect x="8" y="48" width="22" height="34" rx="9" fill="#2c3a5e"/><rect x="70" y="48" width="22" height="34" rx="9" fill="#2c3a5e"/><rect x="12" y="54" width="8" height="22" rx="4" fill="#7fd1b9"/><rect x="80" y="54" width="8" height="22" rx="4" fill="#7fd1b9"/></svg><span>Interessi</span></button>
+
+    <button class="obj" data-sec="altro" style="left:73%;top:79%;width:15%;--z:55px" aria-label="Altro">
+      <svg viewBox="0 0 100 90"><path d="M10 28l40-18 40 18-40 18z" fill="#e6c48f"/><path d="M10 28v38l40 20V46z" fill="#c9a06a"/><path d="M90 28v38L50 86V46z" fill="#b48852"/><path d="M38 16l40 18v14l-8-4V37L30 20z" fill="#f3f0ff" opacity=".8"/></svg><span>Altro</span></button>
+
+    <p class="hint">Clicca un oggetto sulla scrivania</p>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="head" id="dh"><h2 id="dt"></h2><button class="close" id="x" aria-label="Chiudi">✕</button></div>
+  <div class="body" id="db"></div>
+</dialog>
+
+<script>
+/* ====== MODIFICA QUI I TUOI CONTENUTI ====== */
+const SEZIONI = {
+  studio:{t:"Studio",c:"#7fd1b9",h:`
+    <p>Studente di Informatica presso <b>Nome Università</b>, anno X.</p>
+    <ul><li>Corsi principali: Algoritmi, Basi di dati, Reti, Sistemi operativi</li>
+    <li>Progetto più interessante: descrivilo in una riga</li>
+    <li>Media / crediti: se vuoi indicarli</li></ul>`},
+  lavoro:{t:"Lavoro",c:"#ffb27f",h:`
+    <p>Esperienze lavorative e stage.</p>
+    <ul><li><b>Ruolo</b>, Azienda (anno–anno): cosa facevi e cosa hai imparato</li>
+    <li><b>Ruolo</b>, Azienda (anno–anno): descrizione breve</li></ul>`},
+  interessi:{t:"Interessi",c:"#ff7a90",h:`
+    <p>Quello che mi appassiona fuori dalle lezioni.</p>
+    <div class="tags"><b>Musica</b><b>Open source</b><b>Videogiochi</b><b>Viaggi</b></div>`},
+  altro:{t:"Altro",c:"#ffd36e",h:`
+    <p>Qui puoi mettere ciò che non rientra altrove: volontariato, certificazioni, hackathon, lingue, link a progetti.</p>
+    <ul><li>Lingue: Italiano (madrelingua), Inglese (B2)</li>
+    <li>Il mio GitHub: <a href="https://github.com/tuonome" target="_blank" rel="noopener">github.com/tuonome</a></li></ul>`},
+  info:{t:"Info",c:"#b9a7ff",h:`
+    <p>Ciao, sono <b>Il tuo Nome</b>! Scrivi qui due righe su chi sei e cosa cerchi (stage, collaborazioni, progetti).</p>
+    <ul><li>Email: <a href="mailto:tuamail@esempio.it">tuamail@esempio.it</a></li>
+    <li>LinkedIn: <a href="#" target="_blank" rel="noopener">il tuo profilo</a></li>
+    <li>Città: Firenze</li></ul>`},
+  skills:{t:"Skills",c:"#7fd1b9",h:`
+    <p>Linguaggi e strumenti che uso.</p>
+    <div class="tags"><b>Python</b><b>Java</b><b>C</b><b>JavaScript</b><b>SQL</b><b>HTML/CSS</b><b>Git</b><b>Linux</b></div>`}
+};
+/* ========================================== */
+
+const dlg=document.getElementById('dlg'), dt=document.getElementById('dt'),
+      db=document.getElementById('db'), dh=document.getElementById('dh');
+document.querySelectorAll('.obj').forEach(o=>o.addEventListener('click',()=>{
+  const s=SEZIONI[o.dataset.sec]; dt.textContent=s.t; db.innerHTML=s.h; dh.style.setProperty('--c',s.c);
+  dlg.showModal();
+}));
+document.getElementById('x').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
+
+/* effetto 3D: la scena si inclina seguendo il mouse */
+const root=document.documentElement;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  addEventListener('pointermove',e=>{
+    const x=e.clientX/innerWidth-.5, y=e.clientY/innerHeight-.5;
+    root.style.setProperty('--ry',(x*12)+'deg'); root.style.setProperty('--rx',(-y*8)+'deg');
+  });
+}
+/* se hai aggiunto la foto, attiva la modalità foto */
+if(document.getElementById('foto')) document.getElementById('scene').classList.add('has-foto');
+</script>
+</body>
+</html>
